@@ -17,24 +17,40 @@ export default defineEventHandler(async (event) => {
 
   const { email, password } = validation.data
 
-  const user = await prisma.user.findUnique({
-    where: { email: email.toLowerCase().trim() },
-    include: {
-      employee: {
-        include: {
-          systemRole: {
-            include: {
-              permissions: {
-                include: { permission: true }
+  let user: any = null
+  try {
+    user = await prisma.user.findUnique({
+      where: { email: email.toLowerCase().trim() },
+      include: {
+        employee: {
+          include: {
+            systemRole: {
+              include: {
+                permissions: {
+                  include: { permission: true }
+                }
               }
-            }
-          },
-          designation: true,
-          department: true
+            },
+            designation: true,
+            department: true
+          }
         }
       }
+    })
+  } catch (dbErr: any) {
+    console.error('Database connection / query error:', dbErr)
+    const dbUrl = process.env.DATABASE_URL || ''
+    if (!dbUrl) {
+      throw createError({
+        statusCode: 503,
+        statusMessage: 'Database configuration missing: DATABASE_URL is not set in Vercel environment variables. Please add a PostgreSQL connection string in Vercel settings.'
+      })
     }
-  })
+    throw createError({
+      statusCode: 500,
+      statusMessage: `Database error: ${dbErr.message || 'Unable to connect to database. Please ensure database tables are created with `npx prisma db push` and seeded.'}`
+    })
+  }
 
   if (!user) {
     throw createError({
