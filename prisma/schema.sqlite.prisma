@@ -1,0 +1,448 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id            String         @id @default(uuid())
+  email         String         @unique
+  passwordHash  String
+  isFirstLogin  Boolean        @default(true)
+  isActive      Boolean        @default(true)
+  lastLoginAt   DateTime?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  employee      Employee?
+  sessions      UserSession[]
+  auditLogs     AuditLog[]
+  notifications Notification[]
+}
+
+model UserSession {
+  id        String   @id @default(uuid())
+  userId    String
+  token     String   @unique
+  ipAddress String?
+  userAgent String?
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Role {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  displayName String
+  description String?
+  isSystem    Boolean  @default(false)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  permissions RolePermission[]
+  employees   Employee[]
+}
+
+model Permission {
+  id          String   @id @default(uuid())
+  code        String   @unique
+  name        String
+  category    String
+  description String?
+  createdAt   DateTime @default(now())
+
+  roles RolePermission[]
+}
+
+model RolePermission {
+  id           String @id @default(uuid())
+  roleId       String
+  permissionId String
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, permissionId])
+}
+
+model Department {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  code        String   @unique
+  description String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  teams     Team[]
+  employees Employee[]
+}
+
+model Team {
+  id           String   @id @default(uuid())
+  name         String
+  departmentId String
+  leaderId     String?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  department Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  employees  Employee[]
+
+  @@index([departmentId])
+}
+
+model Designation {
+  id          String   @id @default(uuid())
+  title       String   @unique
+  level       Int      @default(1)
+  description String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  employees Employee[]
+}
+
+model Employee {
+  id                 String   @id @default(uuid())
+  employeeId         String   @unique
+  userId             String   @unique
+  firstName          String
+  lastName           String
+  email              String   @unique
+  phone              String?
+  avatarUrl          String?
+  departmentId       String?
+  teamId             String?
+  designationId      String?
+  systemRoleId       String
+  managerId          String?
+  joiningDate        DateTime @default(now())
+  employmentStatus   String   @default("ACTIVE")
+  workLocation       String   @default("HQ Office")
+  timezone           String   @default("UTC")
+  workScheduleId     String?
+  attendancePolicyId String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  department       Department?       @relation(fields: [departmentId], references: [id])
+  team             Team?             @relation(fields: [teamId], references: [id])
+  designation      Designation?      @relation(fields: [designationId], references: [id])
+  systemRole       Role              @relation(fields: [systemRoleId], references: [id])
+  manager          Employee?         @relation("ReportingManager", fields: [managerId], references: [id])
+  directReports    Employee[]        @relation("ReportingManager")
+  workSchedule     WorkSchedule?     @relation(fields: [workScheduleId], references: [id])
+  attendancePolicy AttendancePolicy? @relation(fields: [attendancePolicyId], references: [id])
+
+  attendanceDays     AttendanceDay[]
+  correctionRequests AttendanceCorrectionRequest[]
+  leaveRequests      LeaveRequest[]
+  promotionHistory   EmployeePromotionHistory[]
+
+  @@index([departmentId])
+  @@index([systemRoleId])
+  @@index([managerId])
+  @@index([employmentStatus])
+}
+
+model EmployeePromotionHistory {
+  id                  String   @id @default(uuid())
+  employeeId          String
+  actingAdminId       String
+  changeType          String
+  previousDesignation String?
+  newDesignation      String?
+  previousLevel       Int?
+  newLevel            Int?
+  previousDepartment  String?
+  newDepartment       String?
+  previousManager     String?
+  newManager          String?
+  previousRole        String?
+  newRole             String?
+  reason              String
+  effectiveDate       DateTime
+  createdAt           DateTime @default(now())
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([employeeId])
+}
+
+model WorkSchedule {
+  id                 String   @id @default(uuid())
+  name               String
+  expectedCheckIn    String   @default("09:30")
+  expectedCheckOut   String   @default("18:30")
+  standardDailyHours Float    @default(8.0)
+  workdays           String   @default("MON,TUE,WED,THU,FRI")
+  isDefault          Boolean  @default(false)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  employees Employee[]
+}
+
+model AttendancePolicy {
+  id             String   @id @default(uuid())
+  name           String
+  description    String?
+  isDefault      Boolean  @default(false)
+  isActive       Boolean  @default(true)
+  currentVersion Int      @default(1)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  versions  AttendancePolicyVersion[]
+  employees Employee[]
+}
+
+model AttendancePolicyVersion {
+  id                             String   @id @default(uuid())
+  policyId                       String
+  version                        Int
+  effectiveFrom                  DateTime @default(now())
+  standardWorkingHours           Float    @default(8.0)
+  workdays                       String   @default("MON,TUE,WED,THU,FRI")
+  expectedCheckIn                String   @default("09:30")
+  expectedCheckOut               String   @default("18:30")
+  lateArrivalGraceMinutes        Int      @default(10)
+  earlyDepartureThresholdMinutes Int      @default(15)
+  requiredDailyWorkMinutes       Int      @default(480)
+  lunchDurationMinutes           Int      @default(50)
+  isLunchPaid                    Boolean  @default(false)
+  allowBreakPause                Boolean  @default(true)
+  maxTotalBreakMinutes           Int      @default(90)
+  overtimeThresholdMinutes       Int      @default(480)
+  halfDayThresholdMinutes        Int      @default(240)
+  allowMultipleSessions          Boolean  @default(true)
+  allowSelfCorrection            Boolean  @default(true)
+  requireApprovalForCorrection   Boolean  @default(true)
+  changeReason                   String?
+  createdAt                      DateTime @default(now())
+
+  policy         AttendancePolicy @relation(fields: [policyId], references: [id], onDelete: Cascade)
+  attendanceDays AttendanceDay[]
+
+  @@unique([policyId, version])
+}
+
+model AttendanceDay {
+  id                     String    @id @default(uuid())
+  employeeId             String
+  date                   String
+  policyVersionId        String?
+  firstCheckInTime       DateTime?
+  lastCheckOutTime       DateTime?
+  totalWorkMinutes       Int       @default(0)
+  totalBreakMinutes      Int       @default(0)
+  unpaidBreakMinutes     Int       @default(0)
+  paidBreakMinutes       Int       @default(0)
+  netWorkMinutes         Int       @default(0)
+  scheduledMinutes       Int       @default(480)
+  overtimeMinutes        Int       @default(0)
+  lateMinutes            Int       @default(0)
+  earlyDepartureMinutes  Int       @default(0)
+  status                 String    @default("ABSENT")
+  hasMissingCheckout     Boolean   @default(false)
+  isCorrected            Boolean   @default(false)
+  notes                  String?
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+
+  employee      Employee                 @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  policyVersion AttendancePolicyVersion? @relation(fields: [policyVersionId], references: [id])
+
+  workSessions  WorkSession[]
+  breakSessions BreakSession[]
+  corrections   AttendanceCorrectionRequest[]
+
+  @@unique([employeeId, date])
+  @@index([employeeId, date])
+  @@index([status])
+}
+
+model WorkSession {
+  id              String    @id @default(uuid())
+  attendanceDayId String
+  sessionNumber   Int       @default(1)
+  checkInTime     DateTime
+  checkOutTime    DateTime?
+  durationMinutes Int       @default(0)
+  status          String    @default("ACTIVE")
+  ipAddress       String?
+  deviceInfo      String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  attendanceDay AttendanceDay  @relation(fields: [attendanceDayId], references: [id], onDelete: Cascade)
+  breakSessions BreakSession[]
+
+  @@index([attendanceDayId])
+}
+
+model BreakSession {
+  id                  String    @id @default(uuid())
+  attendanceDayId     String
+  workSessionId       String?
+  breakType           String    @default("LUNCH")
+  isPaid              Boolean   @default(false)
+  startTime           DateTime
+  endTime             DateTime?
+  totalCountedMinutes Int       @default(0)
+  totalPausedMinutes  Int       @default(0)
+  isPaused            Boolean   @default(false)
+  overrunMinutes      Int       @default(0)
+  status              String    @default("ACTIVE")
+  notes               String?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  attendanceDay AttendanceDay @relation(fields: [attendanceDayId], references: [id], onDelete: Cascade)
+  workSession   WorkSession?  @relation(fields: [workSessionId], references: [id])
+  events        BreakEvent[]
+
+  @@index([attendanceDayId])
+}
+
+model BreakEvent {
+  id                     String   @id @default(uuid())
+  breakSessionId         String
+  eventType              String
+  timestamp              DateTime
+  elapsedCountedSeconds  Int      @default(0)
+  notes                  String?
+  createdAt              DateTime @default(now())
+
+  breakSession BreakSession @relation(fields: [breakSessionId], references: [id], onDelete: Cascade)
+
+  @@index([breakSessionId])
+}
+
+model AttendanceCorrectionRequest {
+  id                String    @id @default(uuid())
+  employeeId        String
+  attendanceDayId   String?
+  date              String
+  requestedCheckIn  DateTime?
+  requestedCheckOut DateTime?
+  originalCheckIn   DateTime?
+  originalCheckOut  DateTime?
+  reason            String
+  status            String    @default("PENDING")
+  reviewerId        String?
+  reviewedAt        DateTime?
+  reviewComments    String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  employee      Employee       @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  attendanceDay AttendanceDay? @relation(fields: [attendanceDayId], references: [id])
+
+  @@index([employeeId])
+  @@index([status])
+}
+
+model LeaveType {
+  id               String   @id @default(uuid())
+  code             String   @unique
+  name             String
+  daysAllowed      Int      @default(12)
+  isPaid           Boolean  @default(true)
+  requiresApproval Boolean  @default(true)
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+
+  leaveRequests LeaveRequest[]
+}
+
+model LeaveRequest {
+  id               String    @id @default(uuid())
+  employeeId       String
+  leaveTypeId      String
+  startDate        DateTime
+  endDate          DateTime
+  totalDays        Float     @default(1.0)
+  isHalfDay        Boolean   @default(false)
+  halfDayType      String?
+  reason           String
+  status           String    @default("PENDING")
+  reviewerId       String?
+  reviewedAt       DateTime?
+  reviewerComments String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  employee  Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  leaveType LeaveType @relation(fields: [leaveTypeId], references: [id])
+
+  @@index([employeeId])
+  @@index([status])
+}
+
+model Holiday {
+  id           String   @id @default(uuid())
+  name         String
+  date         String
+  isRecurring  Boolean  @default(false)
+  departmentId String?
+  location     String?
+  description  String?
+  createdAt    DateTime @default(now())
+
+  @@index([date])
+}
+
+model AuditLog {
+  id          String   @id @default(uuid())
+  userId      String?
+  action      String
+  entityType  String
+  entityId    String?
+  detailsJson String?
+  ipAddress   String?
+  timestamp   DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([action])
+  @@index([entityType])
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  title     String
+  message   String
+  type      String   @default("INFO")
+  link      String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model CompanySettings {
+  id                 String   @id @default(uuid())
+  companyName        String   @default("Apex Global Technologies")
+  defaultTimezone    String   @default("UTC")
+  workWeekStart      String   @default("MONDAY")
+  allowMobileCheckin Boolean  @default(true)
+  ipWhitelist        String?
+  updatedAt          DateTime @updatedAt
+}

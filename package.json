@@ -1,0 +1,46 @@
+{
+  "name": "hr-attendance-system",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "nuxt build",
+    "dev": "nuxt dev",
+    "generate": "nuxt generate",
+    "start": "node --env-file=.env .output/server/index.mjs",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare && prisma generate",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:push": "prisma db push",
+    "prisma:seed": "node prisma/seed.mjs",
+    "db:use-sqlite": "node scripts/switch-db.mjs sqlite && prisma generate",
+    "db:use-postgres": "node scripts/switch-db.mjs postgres && prisma generate",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.4.1",
+    "@types/bcryptjs": "^2.4.6",
+    "@types/jsonwebtoken": "^9.0.8",
+    "bcryptjs": "^3.0.2",
+    "chart.js": "^4.4.8",
+    "clsx": "^2.1.1",
+    "dayjs": "^1.11.13",
+    "h3": "^1.15.1",
+    "jsonwebtoken": "^9.0.2",
+    "lucide-vue-next": "^0.475.0",
+    "nuxt": "^3.15.4",
+    "tailwind-merge": "^3.0.1",
+    "vue": "^3.5.13",
+    "vue-chartjs": "^5.3.2",
+    "vue-router": "^4.5.0",
+    "xlsx": "^0.18.5",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@nuxtjs/tailwindcss": "^6.13.1",
+    "prisma": "^6.4.1",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.5"
+  }
+}
