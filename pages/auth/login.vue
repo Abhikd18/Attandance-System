@@ -47,25 +47,6 @@
         {{ loading ? 'Signing in...' : 'Sign In to Workstation' }}
       </button>
     </form>
-
-    <!-- Quick 1-Click Demo Accounts -->
-    <div class="mt-8 pt-6 border-t border-slate-700/60">
-      <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 text-center mb-3">
-        Quick Demo Logins (Password: Admin@12345)
-      </div>
-      <div class="grid grid-cols-2 gap-2">
-        <button
-          v-for="acc in demoAccounts"
-          :key="acc.email"
-          type="button"
-          @click="fillAccount(acc.email)"
-          class="p-2 rounded-xl border border-slate-700 bg-slate-900/40 hover:bg-slate-700/50 text-left transition-colors"
-        >
-          <div class="font-bold text-[11px] text-white">{{ acc.role }}</div>
-          <div class="text-[9px] text-slate-400 truncate">{{ acc.name }}</div>
-        </button>
-      </div>
-    </div>
   </div>
 </template>
 
@@ -79,22 +60,10 @@ definePageMeta({
 
 const { login } = useAuth()
 
-const email = ref('superadmin@apexcorp.com')
-const password = ref('Admin@12345')
+const email = ref('')
+const password = ref('')
 const loading = ref(false)
 const errorMessage = ref('')
-
-const demoAccounts = [
-  { role: 'Super Admin', name: 'Arthur Pendleton', email: 'superadmin@apexcorp.com' },
-  { role: 'HR Manager', name: 'Sarah Jenkins', email: 'sarah.hr@apexcorp.com' },
-  { role: 'Team Lead', name: 'Marcus Vance', email: 'marcus.lead@apexcorp.com' },
-  { role: 'Developer', name: 'Alex Chen', email: 'alex.dev@apexcorp.com' }
-]
-
-const fillAccount = (targetEmail: string) => {
-  email.value = targetEmail
-  password.value = 'Admin@12345'
-}
 
 const handleLogin = async () => {
   loading.value = true
