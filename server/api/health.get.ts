@@ -2,7 +2,7 @@ import { defineEventHandler } from 'h3'
 import prisma from '../utils/db'
 
 export default defineEventHandler(async () => {
-  const dbUrl = process.env.DATABASE_URL || ''
+  const dbUrl = process.env.DATABASE_URL || process.env.POSTGRES_PRISMA_URL || process.env.POSTGRES_URL || process.env.STORAGE_URL || ''
   const isPostgres = dbUrl.startsWith('postgres://') || dbUrl.startsWith('postgresql://')
   const isSqlite = dbUrl.startsWith('file:') || !dbUrl
 

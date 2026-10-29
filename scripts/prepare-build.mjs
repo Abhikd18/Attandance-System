@@ -7,7 +7,7 @@ const sqliteSchemaPath = path.join(projectRoot, 'prisma', 'schema.sqlite.prisma'
 
 if (fs.existsSync(schemaPath)) {
   let content = fs.readFileSync(schemaPath, 'utf-8')
-  const dbUrl = process.env.DATABASE_URL || ''
+  const dbUrl = process.env.DATABASE_URL || process.env.POSTGRES_PRISMA_URL || process.env.POSTGRES_URL || process.env.STORAGE_URL || ''
   const isPostgres = dbUrl.startsWith('postgres://') || dbUrl.startsWith('postgresql://')
 
   if (isPostgres) {

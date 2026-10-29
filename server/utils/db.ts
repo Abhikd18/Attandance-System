@@ -7,7 +7,7 @@ declare global {
 }
 
 function getDatabaseUrl(): string {
-  const envUrl = process.env.DATABASE_URL
+  const envUrl = process.env.DATABASE_URL || process.env.POSTGRES_PRISMA_URL || process.env.POSTGRES_URL || process.env.STORAGE_URL
   if (envUrl && !envUrl.startsWith('file:.')) {
     return envUrl
   }
