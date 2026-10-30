@@ -81,11 +81,11 @@ export default defineEventHandler(async (event) => {
         designation: user.employee.designation,
         team: user.employee.team,
         manager: user.employee.manager,
-        systemRole: {
+        systemRole: user.employee.systemRole ? {
           id: user.employee.systemRole.id,
           name: user.employee.systemRole.name,
           displayName: user.employee.systemRole.displayName
-        }
+        } : null
       } : null
     }
   }

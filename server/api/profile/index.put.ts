@@ -32,9 +32,12 @@ export default defineEventHandler(async (event) => {
 
   if (!employee) {
     // If user doesn't have employee record yet, find role and create
-    const role = await prisma.role.findFirst({
-      where: { name: authUser.role.name }
+    let role = await prisma.role.findFirst({
+      where: { name: authUser.role?.name || 'EMPLOYEE' }
     })
+    if (!role) {
+      role = await prisma.role.findFirst()
+    }
     const dept = await prisma.department.findFirst()
     const desig = await prisma.designation.findFirst()
 

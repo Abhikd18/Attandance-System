@@ -6,8 +6,8 @@ export default defineNuxtRouteMiddleware(async (to) => {
     await fetchUser()
   }
 
-  // If already logged in and visiting login page, redirect to home
-  if (to.path === '/auth/login') {
+  // If already logged in and visiting login or signup page, redirect to home
+  if (to.path === '/auth/login' || to.path === '/auth/signup') {
     if (user.value) {
       if (user.value.isFirstLogin) {
         return navigateTo('/auth/change-password')

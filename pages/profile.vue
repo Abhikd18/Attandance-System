@@ -26,7 +26,7 @@
           <div>
             <div class="flex flex-wrap items-center gap-2.5">
               <h1 class="text-2xl font-black tracking-tight">
-                {{ profileForm.firstName }} {{ profileForm.lastName }}
+                {{ profileForm.firstName || user?.employee?.firstName || 'My' }} {{ profileForm.lastName || user?.employee?.lastName || 'Profile' }}
               </h1>
               <span class="px-2.5 py-0.5 text-[11px] font-bold rounded-lg uppercase tracking-wide bg-brand-500/20 text-brand-300 border border-brand-500/30">
                 {{ userRole?.displayName || 'Employee' }}
@@ -441,10 +441,6 @@ import {
   ArrowRight as ArrowRightIcon
 } from 'lucide-vue-next'
 
-definePageMeta({
-  middleware: 'auth'
-})
-
 const { user, isSuperAdmin, fetchUser } = useAuth()
 
 const activeTab = ref<'profile' | 'security' | 'permissions'>('profile')
@@ -461,12 +457,22 @@ const presetAvatars = [
 // Profile Form State
 const profileData = ref<any>(null)
 const profileForm = reactive({
-  firstName: '',
-  lastName: '',
-  phone: '',
-  workLocation: 'HQ Office',
-  avatarUrl: ''
+  firstName: user.value?.employee?.firstName || '',
+  lastName: user.value?.employee?.lastName || '',
+  phone: user.value?.employee?.phone || '',
+  workLocation: user.value?.employee?.workLocation || 'HQ Office',
+  avatarUrl: user.value?.employee?.avatarUrl || ''
 })
+
+watch(() => user.value, (u) => {
+  if (u && !profileForm.firstName) {
+    profileForm.firstName = u.employee?.firstName || ''
+    profileForm.lastName = u.employee?.lastName || ''
+    profileForm.avatarUrl = u.employee?.avatarUrl || ''
+    profileForm.workLocation = u.employee?.workLocation || 'HQ Office'
+    profileForm.phone = u.employee?.phone || ''
+  }
+}, { immediate: true })
 
 const savingProfile = ref(false)
 const profileSuccess = ref('')
@@ -488,7 +494,7 @@ const userRole = computed(() => profileData.value?.role || user.value?.role)
 
 const displayedPermissions = computed(() => {
   const perms = profileData.value?.role?.permissions || user.value?.role?.permissions || []
-  if (perms.length > 0) return perms
+  if (perms && perms.length > 0) return perms
   if (isSuperAdmin.value) {
     return [
       'SUPER_ADMIN_FULL_ACCESS',
@@ -504,10 +510,11 @@ const displayedPermissions = computed(() => {
   return ['VIEW_OWN_ATTENDANCE', 'REQUEST_CORRECTIONS', 'REQUEST_LEAVES']
 })
 
-const formatPermissionName = (perm: string) => {
+const formatPermissionName = (perm: any) => {
+  if (!perm || typeof perm !== 'string') return ''
   return perm
     .split('_')
-    .map(w => w.charAt(0) + w.slice(1).toLowerCase())
+    .map((w: string) => w.charAt(0) + w.slice(1).toLowerCase())
     .join(' ')
 }
 
