@@ -28,12 +28,16 @@ export interface AuthenticatedUser {
     employeeId: string
     firstName: string
     lastName: string
+    fullName?: string
     departmentId?: string | null
     teamId?: string | null
     managerId?: string | null
     designationId?: string | null
     designationTitle?: string | null
     designationLevel?: number | null
+    avatarUrl?: string | null
+    phone?: string | null
+    workLocation?: string | null
     employmentStatus: string
   } | null
 }
@@ -143,12 +147,16 @@ export async function getAuthenticatedUser(event: H3Event): Promise<Authenticate
       employeeId: user.employee.employeeId,
       firstName: user.employee.firstName,
       lastName: user.employee.lastName,
+      fullName: `${user.employee.firstName} ${user.employee.lastName}`,
       departmentId: user.employee.departmentId,
       teamId: user.employee.teamId,
       managerId: user.employee.managerId,
       designationId: user.employee.designationId,
       designationTitle: user.employee.designation?.title,
       designationLevel: user.employee.designation?.level,
+      avatarUrl: user.employee.avatarUrl,
+      phone: user.employee.phone,
+      workLocation: user.employee.workLocation,
       employmentStatus: user.employee.employmentStatus
     } : null
   }

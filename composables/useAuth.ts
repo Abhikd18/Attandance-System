@@ -16,6 +16,8 @@ export interface EmployeeInfo {
   department?: string | null
   designation?: string | null
   avatarUrl?: string | null
+  phone?: string | null
+  workLocation?: string | null
   employmentStatus: string
 }
 

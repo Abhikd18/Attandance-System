@@ -23,14 +23,18 @@
       </div>
 
       <!-- User Role Pill -->
-      <div class="px-5 py-4 border-b border-slate-800/60 bg-slate-900/50">
+      <NuxtLink
+        to="/profile"
+        class="block px-5 py-4 border-b border-slate-800/60 bg-slate-900/50 hover:bg-slate-800/70 transition-all group cursor-pointer"
+        title="View & Edit My Profile"
+      >
         <div class="flex items-center space-x-3">
-          <div class="w-9 h-9 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center font-bold text-xs text-brand-400 overflow-hidden">
+          <div class="w-9 h-9 rounded-full bg-slate-800 border border-slate-700 group-hover:border-brand-500/50 flex items-center justify-center font-bold text-xs text-brand-400 overflow-hidden transition-colors shadow-sm">
             <img v-if="user?.employee?.avatarUrl" :src="user.employee.avatarUrl" class="w-full h-full object-cover" />
             <span v-else>{{ user?.employee?.firstName?.[0] || 'U' }}</span>
           </div>
           <div class="truncate">
-            <div class="text-xs font-bold text-white truncate">
+            <div class="text-xs font-bold text-white group-hover:text-brand-400 transition-colors truncate">
               {{ user?.employee?.fullName || user?.email }}
             </div>
             <div class="flex items-center gap-1.5 mt-0.5">
@@ -41,7 +45,7 @@
             </div>
           </div>
         </div>
-      </div>
+      </NuxtLink>
 
       <!-- Navigation Links -->
       <nav class="p-4 space-y-6 overflow-y-auto max-h-[calc(100vh-230px)]">
@@ -56,6 +60,15 @@
             >
               <LayoutDashboardIcon class="w-4 h-4 text-slate-400 group-hover:text-white" />
               <span>Dashboard</span>
+            </NuxtLink>
+
+            <NuxtLink
+              to="/profile"
+              class="flex items-center space-x-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800/80 transition-colors"
+              active-class="bg-brand-600/20 text-brand-400 border border-brand-500/30 font-semibold"
+            >
+              <UserCircleIcon class="w-4 h-4 text-slate-400 group-hover:text-white" />
+              <span>My Profile</span>
             </NuxtLink>
 
             <NuxtLink
@@ -211,6 +224,7 @@ import {
   ScrollText as ScrollTextIcon,
   LogOut as LogOutIcon,
   Smartphone as SmartphoneIcon,
+  UserCircle as UserCircleIcon,
   X as XIcon
 } from 'lucide-vue-next'
 

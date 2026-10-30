@@ -29,7 +29,25 @@
       </div>
 
       <!-- Action Buttons -->
-      <div class="flex items-center space-x-3">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button
+          v-if="hasPermission('CREATE_EDIT_EMPLOYEES')"
+          @click="showEditModal = true"
+          class="flex items-center space-x-1.5 px-4 py-2.5 rounded-xl font-semibold text-xs text-brand-600 bg-brand-50 hover:bg-brand-100 dark:bg-brand-950/40 dark:text-brand-300 border border-brand-500/20 shadow-sm transition-all"
+        >
+          <PencilIcon class="w-4 h-4" />
+          <span>Edit Details</span>
+        </button>
+
+        <button
+          v-if="hasPermission('CREATE_EDIT_EMPLOYEES') || isSuperAdmin"
+          @click="showPasswordModal = true"
+          class="flex items-center space-x-1.5 px-4 py-2.5 rounded-xl font-semibold text-xs text-amber-600 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-500/20 shadow-sm transition-all"
+        >
+          <KeyIcon class="w-4 h-4" />
+          <span>Reset Password</span>
+        </button>
+
         <button
           v-if="hasPermission('CREATE_EDIT_EMPLOYEES') && employee.employmentStatus !== 'ACTIVE'"
           @click="handleToggleStatus('ACTIVE')"
@@ -224,6 +242,27 @@
       @close="showPromoModal = false"
       @success="fetchEmployee"
     />
+
+    <!-- Edit Employee Details Modal -->
+    <EditEmployeeModal
+      v-if="showEditModal"
+      :employee="employee"
+      @close="showEditModal = false"
+      @success="fetchEmployee"
+    />
+
+    <!-- Reset Password Modal -->
+    <ResetPasswordModal
+      v-if="showPasswordModal"
+      :employee="{
+        id: employee.id,
+        employeeId: employee.employeeId,
+        fullName: `${employee.firstName} ${employee.lastName}`,
+        email: employee.email
+      }"
+      @close="showPasswordModal = false"
+      @success="fetchEmployee"
+    />
   </div>
 </template>
 
@@ -234,7 +273,9 @@ import utc from 'dayjs/plugin/utc.js'
 import {
   Sparkles as SparklesIcon,
   CheckCircle as CheckCircleIcon,
-  XCircle as XCircleIcon
+  XCircle as XCircleIcon,
+  Pencil as PencilIcon,
+  Key as KeyIcon
 } from 'lucide-vue-next'
 
 dayjs.extend(utc)
@@ -247,6 +288,8 @@ const toast = useToast()
 const employee = ref<any>(null)
 const loading = ref(false)
 const showPromoModal = ref(false)
+const showEditModal = ref(false)
+const showPasswordModal = ref(false)
 
 const handleToggleStatus = async (targetStatus: 'ACTIVE' | 'INACTIVE') => {
   if (!employee.value) return

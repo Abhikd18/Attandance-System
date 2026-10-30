@@ -113,13 +113,32 @@
               <td class="px-6 py-4">
                 <StatusBadge :status="emp.employmentStatus" />
               </td>
-              <td class="px-6 py-4 text-right space-x-2">
+              <td class="px-6 py-4 text-right space-x-1.5 whitespace-nowrap">
                 <NuxtLink
                   :to="`/employees/${emp.id}`"
-                  class="px-3 py-1.5 rounded-lg text-xs font-semibold text-brand-600 bg-brand-50 hover:bg-brand-100 dark:bg-brand-950/40 dark:text-brand-300"
+                  class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-brand-600 bg-brand-50 hover:bg-brand-100 dark:bg-brand-950/40 dark:text-brand-300 transition-colors"
+                  title="View complete 360 profile"
                 >
                   View 360
                 </NuxtLink>
+                <button
+                  v-if="hasPermission('CREATE_EDIT_EMPLOYEES')"
+                  @click="openEditModal(emp)"
+                  class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/40 dark:text-indigo-300 transition-colors"
+                  title="Edit profile & details"
+                >
+                  <PencilIcon class="w-3.5 h-3.5 inline mr-1" />
+                  <span>Edit</span>
+                </button>
+                <button
+                  v-if="hasPermission('CREATE_EDIT_EMPLOYEES') || isSuperAdmin"
+                  @click="openPasswordModal(emp)"
+                  class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-amber-600 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:text-amber-300 transition-colors"
+                  title="Reset employee password"
+                >
+                  <KeyIcon class="w-3.5 h-3.5 inline mr-1" />
+                  <span>Password</span>
+                </button>
                 <button
                   v-if="hasPermission('CREATE_EDIT_EMPLOYEES') && emp.employmentStatus === 'ACTIVE'"
                   @click="handleDeactivate(emp)"
@@ -228,6 +247,22 @@
         </form>
       </div>
     </div>
+
+    <!-- Edit Employee Modal -->
+    <EditEmployeeModal
+      v-if="selectedEmpForEdit"
+      :employee="selectedEmpForEdit"
+      @close="selectedEmpForEdit = null"
+      @success="fetchEmployees"
+    />
+
+    <!-- Reset Password Modal -->
+    <ResetPasswordModal
+      v-if="selectedEmpForPassword"
+      :employee="selectedEmpForPassword"
+      @close="selectedEmpForPassword = null"
+      @success="fetchEmployees"
+    />
   </div>
 </template>
 
@@ -237,12 +272,30 @@ import {
   UserPlus as UserPlusIcon,
   Search as SearchIcon,
   Users as UsersIcon,
-  X as XIcon
+  X as XIcon,
+  Key as KeyIcon,
+  Pencil as PencilIcon
 } from 'lucide-vue-next'
 
-const { hasPermission } = useAuth()
+const { hasPermission, isSuperAdmin } = useAuth()
 const { confirm, alert, prompt } = useDialog()
 const toast = useToast()
+
+const selectedEmpForEdit = ref<any>(null)
+const selectedEmpForPassword = ref<any>(null)
+
+const openEditModal = (emp: any) => {
+  selectedEmpForEdit.value = emp
+}
+
+const openPasswordModal = (emp: any) => {
+  selectedEmpForPassword.value = {
+    id: emp.id,
+    employeeId: emp.employeeId,
+    fullName: emp.fullName,
+    email: emp.email
+  }
+}
 
 const employees = ref<any[]>([])
 const departments = ref<any[]>([])

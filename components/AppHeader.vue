@@ -81,9 +81,14 @@
       </div>
 
       <!-- User Avatar / Profile Menu -->
-      <div class="flex items-center space-x-3 pl-2 border-l border-slate-200 dark:border-slate-700">
+      <!-- User Avatar / Profile Menu Link -->
+      <NuxtLink
+        to="/profile"
+        class="flex items-center space-x-3 pl-2 border-l border-slate-200 dark:border-slate-700 hover:opacity-85 transition-all group"
+        title="View & Edit My Profile"
+      >
         <div class="text-right hidden sm:block">
-          <div class="text-xs font-bold text-slate-800 dark:text-white leading-tight">
+          <div class="text-xs font-bold text-slate-800 dark:text-white leading-tight group-hover:text-brand-500 transition-colors">
             {{ user?.employee?.fullName || user?.email }}
           </div>
           <div class="text-[10px] font-medium text-slate-400">
@@ -91,11 +96,11 @@
           </div>
         </div>
 
-        <div class="w-9 h-9 rounded-full bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center font-bold text-xs ring-2 ring-brand-500/20 overflow-hidden">
+        <div class="w-9 h-9 rounded-full bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center font-bold text-xs ring-2 ring-brand-500/20 group-hover:ring-brand-500/50 overflow-hidden transition-all shadow-sm">
           <img v-if="user?.employee?.avatarUrl" :src="user.employee.avatarUrl" class="w-full h-full object-cover" />
           <span v-else>{{ user?.employee?.firstName?.[0] || 'U' }}</span>
         </div>
-      </div>
+      </NuxtLink>
     </div>
   </header>
 </template>
