@@ -7,7 +7,17 @@ const sqliteSchemaPath = path.join(projectRoot, 'prisma', 'schema.sqlite.prisma'
 
 if (fs.existsSync(schemaPath)) {
   let content = fs.readFileSync(schemaPath, 'utf-8')
-  const dbUrl = process.env.DATABASE_URL || process.env.POSTGRES_PRISMA_URL || process.env.POSTGRES_URL || process.env.STORAGE_URL || ''
+  let dbUrl = process.env.DATABASE_URL || process.env.POSTGRES_PRISMA_URL || process.env.POSTGRES_URL || process.env.STORAGE_URL || ''
+  
+  if (!dbUrl) {
+    const envPath = path.join(projectRoot, '.env')
+    if (fs.existsSync(envPath)) {
+      const envContent = fs.readFileSync(envPath, 'utf-8')
+      const match = envContent.match(/^DATABASE_URL\s*=\s*["']?([^"'\r\n]+)["']?/m)
+      if (match) dbUrl = match[1]
+    }
+  }
+
   const isPostgres = dbUrl.startsWith('postgres://') || dbUrl.startsWith('postgresql://')
 
   if (isPostgres) {
@@ -16,7 +26,7 @@ if (fs.existsSync(schemaPath)) {
       fs.writeFileSync(schemaPath, content)
       console.log('✓ Adjusted Prisma schema provider to PostgreSQL based on DATABASE_URL')
     }
-  } else if (dbUrl.startsWith('file:') || (!dbUrl && process.env.NODE_ENV !== 'production')) {
+  } else if (dbUrl.startsWith('file:') || (dbUrl === '' && process.env.NODE_ENV === 'test')) {
     if (content.includes('provider = "postgresql"')) {
       if (fs.existsSync(sqliteSchemaPath)) {
         content = fs.readFileSync(sqliteSchemaPath, 'utf-8')

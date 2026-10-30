@@ -47,18 +47,31 @@
         {{ loading ? 'Signing in...' : 'Sign In to Workstation' }}
       </button>
     </form>
+
+    <!-- Mobile Shortcut Link -->
+    <div v-if="!isStandalone" class="mt-6 pt-5 border-t border-slate-700/60 text-center">
+      <button
+        type="button"
+        @click="promptInstall"
+        class="inline-flex items-center gap-1.5 text-xs font-medium text-brand-400 hover:text-brand-300 transition-colors"
+      >
+        <SmartphoneIcon class="w-3.5 h-3.5" />
+        <span>Add mobile shortcut to phone</span>
+      </button>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import { AlertCircle as AlertCircleIcon } from 'lucide-vue-next'
+import { AlertCircle as AlertCircleIcon, Smartphone as SmartphoneIcon } from 'lucide-vue-next'
 
 definePageMeta({
   layout: 'auth'
 })
 
 const { login } = useAuth()
+const { isStandalone, promptInstall } = usePwaInstall()
 
 const email = ref('')
 const password = ref('')

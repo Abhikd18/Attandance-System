@@ -1,16 +1,35 @@
 <template>
   <header class="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 h-16 px-6 flex items-center justify-between sticky top-0 z-30 shadow-sm">
-    <!-- Left: Page Title / Breadcrumb -->
+    <!-- Left: Hamburger on Mobile + Page Title / Breadcrumb -->
     <div class="flex items-center space-x-3">
+      <button
+        @click="mobileSidebarOpen = !mobileSidebarOpen"
+        class="md:hidden p-2 -ml-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+        title="Open Navigation Menu"
+      >
+        <MenuIcon class="w-5 h-5" />
+      </button>
+
       <h2 class="text-base font-bold text-slate-800 dark:text-white tracking-tight">
         <slot name="title">Workspace</slot>
       </h2>
     </div>
 
-    <!-- Right Controls: Live Clock, Notifications, Profile -->
-    <div class="flex items-center space-x-4">
+    <!-- Right Controls: Live Clock, Add Shortcut, Notifications, Profile -->
+    <div class="flex items-center space-x-3 sm:space-x-4">
+      <!-- Add Mobile Shortcut / Install Button -->
+      <button
+        v-if="!isStandalone"
+        @click="promptInstall"
+        class="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-brand-500/10 hover:bg-brand-500/20 text-brand-600 dark:text-brand-400 border border-brand-500/30 transition-all shadow-sm active:scale-95"
+        title="Add to Home Screen / Mobile Shortcut"
+      >
+        <SmartphoneIcon class="w-4 h-4 text-brand-500" />
+        <span class="hidden sm:inline font-medium">Add Shortcut</span>
+      </button>
+
       <!-- Live Server Time -->
-      <LiveClock />
+      <LiveClock class="hidden sm:flex" />
 
       <!-- Notification Center Dropdown -->
       <div class="relative">
@@ -85,11 +104,13 @@
 import { ref, onMounted } from 'vue'
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime.js'
-import { Bell as BellIcon } from 'lucide-vue-next'
+import { Bell as BellIcon, Menu as MenuIcon, Smartphone as SmartphoneIcon } from 'lucide-vue-next'
 
 dayjs.extend(relativeTime)
 
 const { user } = useAuth()
+const { isStandalone, promptInstall } = usePwaInstall()
+const mobileSidebarOpen = useState('mobileSidebarOpen', () => false)
 const showNotifications = ref(false)
 const notifications = ref<any[]>([])
 const unreadCount = ref(0)

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bgGradMask" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4F46E5"/>
+      <stop offset="50%" stop-color="#4338CA"/>
+      <stop offset="100%" stop-color="#1E1B4B"/>
+    </linearGradient>
+    <linearGradient id="cyanGradMask" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Full Bleed Background for Maskable Icon -->
+  <rect width="512" height="512" fill="url(#bgGradMask)"/>
+
+  <!-- Centered Safe Area Graphic (Within 80% circle) -->
+  <g transform="translate(51, 51) scale(0.8)">
+    <path d="M256 100L130 360H208L256 264L304 360H382L256 100Z" fill="white"/>
+    <circle cx="256" cy="304" r="32" fill="url(#cyanGradMask)"/>
+    <path d="M336 210C364 240 376 280 366 322" stroke="#38BDF8" stroke-width="14" stroke-linecap="round" stroke-opacity="0.9"/>
+  </g>
+</svg>
