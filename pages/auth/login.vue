@@ -48,8 +48,16 @@
       </button>
     </form>
 
+    <!-- Sign Up Link -->
+    <div class="mt-5 text-center text-xs text-slate-400">
+      <span>Don't have an account? </span>
+      <NuxtLink to="/auth/signup" class="text-brand-400 font-semibold hover:text-brand-300 hover:underline">
+        Sign Up
+      </NuxtLink>
+    </div>
+
     <!-- Mobile Shortcut Link -->
-    <div v-if="!isStandalone" class="mt-6 pt-5 border-t border-slate-700/60 text-center">
+    <div v-if="!isStandalone" class="mt-5 pt-4 border-t border-slate-700/60 text-center">
       <button
         type="button"
         @click="promptInstall"

@@ -75,6 +75,20 @@ export const useAuth = () => {
     }
   }
 
+  const signup = async (data: { firstName: string; lastName: string; email: string; password: string }) => {
+    loading.value = true
+    try {
+      const response = await $fetch<{ success: boolean; user: UserSessionState }>('/api/auth/signup', {
+        method: 'POST',
+        body: data
+      })
+      user.value = response.user
+      return response
+    } finally {
+      loading.value = false
+    }
+  }
+
   const logout = async () => {
     loading.value = true
     try {
@@ -97,6 +111,8 @@ export const useAuth = () => {
     hasPermission,
     fetchUser,
     login,
+    signup,
     logout
   }
 }
+
