@@ -88,7 +88,7 @@ export default defineEventHandler(async (event) => {
   })
 
   const role = user.employee?.systemRole
-  const permissions = role?.permissions.map(p => p.permission.code) || []
+  const permissions = role?.permissions.map((p: any) => p.permission.code) || []
 
   const token = generateToken({
     userId: user.id,

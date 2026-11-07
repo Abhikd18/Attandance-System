@@ -3,6 +3,7 @@ import prisma from '../../utils/db'
 import { hashPassword, generateToken, setAuthCookie } from '../../utils/auth'
 import { SignupSchema } from '../../utils/validators'
 import { logAudit } from '../../services/audit.service'
+import { notifyAdminOnNewRegistration } from '../../services/mail.service'
 
 export default defineEventHandler(async (event) => {
   const body = await readBody(event)
@@ -128,6 +129,17 @@ export default defineEventHandler(async (event) => {
     entityId: newUser.user.id,
     details: { email, role: targetRole.name, employeeId }
   })
+
+  // Trigger email & in-app notification to administrators
+  try {
+    await notifyAdminOnNewRegistration({
+      user: newUser.user,
+      employee: newUser.employee,
+      role: targetRole
+    })
+  } catch (notificationErr) {
+    console.error('[Signup] Failed to notify admin on user registration:', notificationErr)
+  }
 
   return {
     success: true,

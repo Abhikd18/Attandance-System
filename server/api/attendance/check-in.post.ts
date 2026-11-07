@@ -16,7 +16,7 @@ export default defineEventHandler(async (event) => {
   const body = await readBody(event).catch(() => ({}))
   const validation = AttendanceCheckInSchema.safeParse(body)
 
-  const ipAddress = event.node.req.socket.remoteAddress || null
+  const ipAddress = event.node.req.socket.remoteAddress || undefined
   const result = await processCheckIn(
     authUser.employee.id,
     ipAddress,
